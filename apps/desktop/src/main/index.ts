@@ -1,10 +1,12 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { createLogger } from "@ferro/daemon/log";
 import { app, nativeTheme, type BrowserWindow } from "electron";
 
+import { Channel } from "../shared/channels.ts";
+import { DaemonLink } from "./daemon/link.ts";
 import { registerIpc } from "./ipc.ts";
-import { createLogger } from "./log.ts";
 import { installMenu } from "./menu.ts";
 import { electronDataDir, logsDir, resolveHome } from "./paths.ts";
 import { registerAppScheme, serveRenderer } from "./protocol.ts";
@@ -28,7 +30,8 @@ if (app.requestSingleInstanceLock()) {
 
 function run() {
   mkdirSync(logsDir(home), { recursive: true, mode: 0o700 });
-  const log = createLogger(join(logsDir(home), "main.log"));
+  const log = createLogger(join(logsDir(home), "main.log"), { process: "main" });
+  const daemon = new DaemonLink(home, log);
   const origin = rendererOrigin(app.isPackaged);
   // Ferro is dark only for now; native menus, dialogs and scrollbars follow.
   nativeTheme.themeSource = "dark";
@@ -67,7 +70,9 @@ function run() {
       serveRenderer(join(import.meta.dirname, "..", "dist", "renderer"));
     }
     installMenu();
-    registerIpc({ appOrigin: origin, log });
+    registerIpc({ appOrigin: origin, log, daemon });
+    daemon.on("change", (status) => window?.webContents.send(Channel.daemonStatusChanged, status));
+    daemon.start();
     openWindow();
     log.info("ready", { home, version: app.getVersion(), packaged: app.isPackaged });
   });

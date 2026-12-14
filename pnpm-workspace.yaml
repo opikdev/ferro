@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - packages/*
 
 # Vite+ manages Node and pnpm; pnpm must not switch either on its own.
 runtimeOnFail: ignore

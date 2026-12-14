@@ -18,6 +18,8 @@
   "devDependencies": {
     "@babel/core": "catalog:",
     "@base-ui/react": "catalog:",
+    "@ferro/daemon": "workspace:*",
+    "@ferro/protocol": "workspace:*",
     "@fontsource-variable/inter": "catalog:",
     "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "catalog:",

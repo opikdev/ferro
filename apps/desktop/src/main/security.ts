@@ -1,6 +1,6 @@
+import type { Logger } from "@ferro/daemon/log";
 import { app, session, shell, type WebContents } from "electron";
 
-import type { Logger } from "./log.ts";
 import { isSameOrigin } from "./renderer-origin.ts";
 
 /** Copy buttons write to the clipboard; nothing else is granted. */

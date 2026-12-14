@@ -1,6 +1,6 @@
-// Development loop: the renderer runs on Vite with HMR, `vp pack --watch` rebuilds main and the
-// preload, and Electron restarts when either changes. Ctrl+C or quitting the app stops everything
-// this script started.
+// Development loop: the renderer runs on Vite with HMR, `vp pack --watch` rebuilds main, the
+// preload and the daemon, and Electron restarts when any of them changes. Ctrl+C or quitting the
+// app stops everything this script started; the daemon stops on its own once idle.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, watch } from "node:fs";
 import { createRequire } from "node:module";
@@ -11,7 +11,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 const DEV_PORT = 5733;
 const DEV_URL = `http://localhost:${DEV_PORT}`;
 const OUT = join(import.meta.dirname, "..", "dist-electron");
-const BUNDLES = ["main.mjs", "preload.cjs"];
+// A new daemon bundle restarts the app too, which then replaces the daemon from the build before.
+const BUNDLES = ["main.mjs", "preload.cjs", "daemon.mjs"];
 const POLL_MS = 100;
 const RESTART_DEBOUNCE_MS = 150;
 const QUIT_TIMEOUT_MS = 5_000;

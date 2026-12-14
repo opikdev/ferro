@@ -29,7 +29,7 @@ test("keeps the renderer sandboxed", async () => {
   expect(reach).toEqual({
     require: "undefined",
     process: "undefined",
-    bridge: ["app", "files", "window"],
+    bridge: ["app", "daemon", "files", "window"],
     webview: false,
   });
   const csp = await page.evaluate(async () => {

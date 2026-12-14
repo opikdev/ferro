@@ -1,3 +1,4 @@
+import type { Logger } from "@ferro/daemon/log";
 import {
   BrowserWindow,
   dialog,
@@ -8,7 +9,7 @@ import {
 
 import { FolderPurpose } from "../shared/bridge.ts";
 import { Channel } from "../shared/channels.ts";
-import type { Logger } from "./log.ts";
+import type { DaemonLink } from "./daemon/link.ts";
 import { isTrustedSender } from "./security.ts";
 
 const PICK_BUTTON: Record<FolderPurpose, string> = {
@@ -19,9 +20,10 @@ const PICK_BUTTON: Record<FolderPurpose, string> = {
 interface IpcOptions {
   appOrigin: string;
   log: Logger;
+  daemon: DaemonLink;
 }
 
-export function registerIpc({ appOrigin, log }: IpcOptions) {
+export function registerIpc({ appOrigin, log, daemon }: IpcOptions) {
   const guard =
     <T>(handler: (event: IpcMainInvokeEvent, ...args: unknown[]) => T) =>
     (event: IpcMainInvokeEvent, ...args: unknown[]) => {
@@ -32,6 +34,14 @@ export function registerIpc({ appOrigin, log }: IpcOptions) {
       return handler(event, ...args);
     };
 
+  ipcMain.handle(
+    Channel.daemonStatus,
+    guard(() => daemon.status),
+  );
+  ipcMain.handle(
+    Channel.daemonRetry,
+    guard(() => daemon.retry()),
+  );
   ipcMain.handle(
     Channel.filesPickFolder,
     guard(async (event, purpose) => {

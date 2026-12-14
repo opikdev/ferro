@@ -1,0 +1,19 @@
+{
+  "name": "@ferro/daemon",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./log": "./src/log.ts"
+  },
+  "scripts": {
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@ferro/protocol": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

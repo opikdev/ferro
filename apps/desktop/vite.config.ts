@@ -42,7 +42,15 @@ export default defineConfig({
       format: "esm",
       clean: true,
       // The build fails if anything else from node_modules ends up in the bundle.
-      deps: { ...bundled.deps, onlyBundle: ["zod"] },
+      deps: { ...bundled.deps, onlyBundle: ["zod", "@ferro/daemon", "@ferro/protocol"] },
+    },
+    {
+      ...bundled,
+      // Runs on plain Node, outside Electron, so it may not import electron at all.
+      entry: { daemon: "../daemon/src/main.ts" },
+      format: "esm",
+      clean: false,
+      deps: { ...bundled.deps, onlyBundle: ["zod", "@ferro/protocol"] },
     },
     {
       ...bundled,

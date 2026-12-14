@@ -25,6 +25,11 @@ const bridge: FerroBridge = {
   app: {
     onOpenSettings: (listener) => subscribe(Channel.appOpenSettings, () => listener()),
   },
+  daemon: {
+    status: () => invoke(Channel.daemonStatus),
+    onStatus: (listener) => subscribe(Channel.daemonStatusChanged, listener),
+    retry: () => invoke(Channel.daemonRetry),
+  },
   files: {
     pickFolder: (purpose) => invoke(Channel.filesPickFolder, purpose),
     pathOf: (file) => webUtils.getPathForFile(file),
