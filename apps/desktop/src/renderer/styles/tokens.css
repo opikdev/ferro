@@ -1,0 +1,78 @@
+/*
+ * Ferro's palette, copied from the design file's variables (ferro.pen). Dark only for now: the
+ * light values stay in the design file until light ships. Every colour that carries text reads
+ * at 4.5:1 on every surface it can sit on; faint is only for separators, line numbers and
+ * disabled items, which WCAG exempts.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Grounds, from the window back to the front. */
+  --background: #0c0c0b;
+  --card: #151514;
+  --raised: #1b1b1a;
+  --popover: #1b1b1a;
+  --hover: #222221;
+  --selected: #2a2a28;
+  --surface-control: #1f1f1e;
+  --surface-raised: #262625;
+
+  /* Text, from strongest to weakest. */
+  --foreground: #ededea;
+  --subtle-foreground: #a2a39d;
+  --muted-foreground: #91928c;
+  --faint: #6c6d68;
+
+  --border: #262624;
+  --input: #2b2b29;
+  --ring: #a2a39d;
+  --ring-track: #262624;
+  --focus-outline: #ededea24;
+  /* The hairline that separates the window from what is behind it. */
+  --window-edge: #ffffff1a;
+  --scrim: #00000073;
+
+  --primary: #c3ee70;
+  --primary-foreground: #11160b;
+  --secondary: #262625;
+  --secondary-hover: #30302f;
+  --secondary-foreground: #ededea;
+
+  /* Status: lime is progress, amber needs you, red failed, blue informs, orange stopped. */
+  --progress: #c3ee70;
+  --attention: #ecb45f;
+  --destructive: #ef8d84;
+  --info: #8cc4ee;
+  --stopped: #f0a070;
+  --primary-soft: #c3ee701f;
+  --primary-line: #c3ee7059;
+  --attention-soft: #ecb45f1f;
+  --attention-line: #ecb45f59;
+  --destructive-soft: #ef8d841f;
+  --destructive-line: #ef8d8459;
+  --info-soft: #8cc4ee1f;
+
+  /* shadcn's names for the same colours, so generated components need no edits. */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted: var(--hover);
+  --accent: var(--hover);
+  --accent-foreground: var(--foreground);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--selected);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --shadow-color: rgb(0 0 0 / 0.45);
+
+  /* The traffic lights' share of the title bar; full screen hides them. */
+  --lights-width: 74px;
+}
+
+:root[data-full-screen] {
+  --lights-width: 0px;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ferro",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config --no-agent",
+    "check": "vp check --deny-warnings && knip && pnpm test",
+    "fmt": "vp fmt",
+    "lint": "vp lint",
+    "knip": "knip",
+    "dev": "pnpm --filter @ferro/desktop dev",
+    "test": "pnpm --recursive test",
+    "test:e2e": "pnpm --filter @ferro/desktop test:e2e",
+    "package": "pnpm --filter @ferro/desktop package"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "knip": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.24.0 <25"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

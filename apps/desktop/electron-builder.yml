@@ -1,0 +1,36 @@
+appId: dev.opik.ferro
+productName: Ferro
+copyright: Copyright © 2026 opik
+directories:
+  output: release
+  buildResources: build
+files:
+  - package.json
+  - dist-electron/**
+  - dist/renderer/**
+  - "!**/*.map"
+# Everything is bundled; there is no native module to rebuild.
+npmRebuild: false
+mac:
+  category: public.app-category.developer-tools
+  icon: build/icon.png
+  minimumSystemVersion: "13.0"
+  hardenedRuntime: true
+  target:
+    - target: dmg
+      arch: universal
+  # Unsigned unless CSC_LINK or CSC_NAME is set; notarizes when APPLE_* credentials are set.
+  notarize: true
+dmg:
+  writeUpdateInfo: false
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+  # Flipping fuses breaks Electron's ad-hoc signature; Apple silicon won't launch without one.
+  resetAdHocDarwinSignature: true
+publish: null

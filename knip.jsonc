@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/desktop": {
+      "entry": ["scripts/*.ts"],
+    },
+  },
+  "ignoreIssues": {
+    // shadcn components stay as generated, including the parts we don't use yet.
+    "apps/desktop/src/renderer/components/ui/**": ["exports", "types"],
+  },
+}
