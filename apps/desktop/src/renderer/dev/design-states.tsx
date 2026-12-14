@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { LaunchScreen } from "@/features/launch/launch-screen.tsx";
+
 /** One screen state from the design file, rendered on sample data for side-by-side review. */
 export interface DesignState {
   id: string;
@@ -10,9 +12,11 @@ export interface DesignState {
   render: () => ReactNode;
 }
 
+const LAUNCH = "01 Launch & onboarding";
+
 /** Each step adds the states it builds, in the design file's order. */
 export const DESIGN_STATES: readonly DesignState[] = [
-  { id: "window", page: "Scaffold", frame: "Empty window", render: () => null },
+  { id: "launch-loading", page: LAUNCH, frame: "Launch · loading", render: () => <LaunchScreen /> },
 ];
 
 const PARAM = "state";

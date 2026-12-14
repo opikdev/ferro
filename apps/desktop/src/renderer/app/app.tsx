@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 
-import { TitleBar } from "./title-bar.tsx";
+import { LaunchScreen } from "@/features/launch/launch-screen.tsx";
 
 // A constant in builds, so production drops the review tool and every sample state.
 const DesignReview = import.meta.env.DEV
@@ -10,10 +10,10 @@ const DesignReview = import.meta.env.DEV
 export function App() {
   return (
     <>
-      <div className="flex h-screen flex-col">
-        <TitleBar />
-        <main data-screen="window" className="flex min-h-0 flex-1 flex-col" />
-      </div>
+      {/* Until first run is built, starting is as far as the app goes. */}
+      <main data-screen="launch" className="flex h-screen flex-col">
+        <LaunchScreen />
+      </main>
       {DesignReview && (
         <Suspense>
           <DesignReview />

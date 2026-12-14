@@ -4,8 +4,8 @@ import { Channel } from "../shared/channels.ts";
 import { loadWindowState, trackWindowState } from "./window-state.ts";
 
 const MIN_SIZE = { width: 720, height: 480 };
-/** Lines the traffic lights up with the title bar row in the design. */
-const TRAFFIC_LIGHTS = { x: 16, y: 16 };
+/** The design insets the traffic lights 20pt from the top-left corner. */
+const TRAFFIC_LIGHTS = { x: 20, y: 20 };
 /** Matches the theme's background, so the window never flashes the wrong colour on open. */
 const BACKGROUND = "#0c0c0b";
 
