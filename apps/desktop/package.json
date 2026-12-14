@@ -11,8 +11,8 @@
     "dev": "node scripts/dev.ts",
     "test": "vp test run",
     "test:e2e": "pnpm build && playwright test",
-    "package": "pnpm build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac",
-    "package:dir": "pnpm build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir",
+    "package": "pnpm build && node scripts/build-helper.ts && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac",
+    "package:dir": "pnpm build && node scripts/build-helper.ts && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir",
     "package:check": "node scripts/check-package.ts"
   },
   "devDependencies": {

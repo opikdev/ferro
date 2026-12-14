@@ -1,5 +1,5 @@
 // Launches the packaged app with a throwaway home and proves it starts: main logs that it is
-// ready, and quitting ends the process.
+// ready, the daemon runs from its helper app, quitting ends the app and leaves the daemon running.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,7 +16,11 @@ const READY_TIMEOUT_MS = 90_000;
 const EXIT_TIMEOUT_MS = 5_000;
 const POLL_MS = 100;
 
-const LogLine = z.object({ message: z.string(), packaged: z.boolean().optional() });
+const LogLine = z.object({
+  message: z.string(),
+  packaged: z.boolean().optional(),
+  runtime: z.string().optional(),
+});
 
 const readLog = (path: string) =>
   existsSync(path)
@@ -39,6 +43,24 @@ async function until<T>(what: string, timeoutMs: number, probe: () => T | undefi
 
 if (!existsSync(BINARY)) throw new Error(`no packaged app at ${APP}; run pnpm package first`);
 const home = mkdtempSync(join(tmpdir(), "ferro-package-"));
+/** The packaged daemon runs from the helper copied into the state folder. */
+const HELPER_COPY = join(home, "helpers");
+
+const isAlive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+function daemonPid() {
+  const lock = join(home, "run", "ferrod.lock");
+  if (!existsSync(lock)) return undefined;
+  const pid = Number.parseInt(readFileSync(lock, "utf8"), 10);
+  return Number.isInteger(pid) && isAlive(pid) ? pid : undefined;
+}
 const app = spawn(BINARY, [], { env: { ...process.env, FERRO_HOME: home }, stdio: "ignore" });
 
 try {
@@ -46,10 +68,19 @@ try {
     readLog(join(home, "logs", "main.log")).find((line) => line.message === "ready"),
   );
   if (!ready.packaged) throw new Error("the app did not run as a packaged build");
+  const started = await until("the daemon to start", READY_TIMEOUT_MS, () =>
+    readLog(join(home, "logs", "daemon.log")).find((line) => line.message === "started"),
+  );
+  if (!started.runtime?.includes(HELPER_COPY)) {
+    throw new Error(`the daemon ran on ${started.runtime}, not the helper's copy`);
+  }
   app.kill("SIGTERM");
   await until("the app to quit", EXIT_TIMEOUT_MS, () => (app.exitCode === null ? undefined : true));
-  console.log("packaged app: ready, clean quit");
+  if (daemonPid() === undefined) throw new Error("the daemon stopped with the app");
+  console.log("packaged app: ready, daemon from its helper, clean quit, daemon kept running");
 } finally {
   if (app.exitCode === null) app.kill("SIGKILL");
+  const pid = daemonPid();
+  if (pid !== undefined) process.kill(pid, "SIGTERM");
   rmSync(home, { recursive: true, force: true });
 }

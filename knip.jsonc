@@ -3,6 +3,8 @@
   "workspaces": {
     "apps/desktop": {
       "entry": ["scripts/*.ts"],
+      // macOS's own tool for merging the helper's two Node binaries.
+      "ignoreBinaries": ["lipo"],
     },
   },
   "ignoreIssues": {

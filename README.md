@@ -20,12 +20,16 @@ In a dev build, ⇧⌘D jumps to any designed screen state on sample data.
 | `pnpm package`  | builds `apps/desktop/release/Ferro-<version>-universal.dmg` |
 
 `FERRO_HOME` moves the state folder (default `~/.ferro`), which isolates a second copy or a test.
+The daemon keeps running after the app quits and stops itself a minute after it's idle; its log is
+`logs/daemon.log` in the state folder.
 
 ## Layout
 
 ```
+apps/daemon         ferrod: runs on its own Node, outlives the app, serves it over a unix socket
+packages/protocol   messages between app and daemon, as zod schemas
 apps/desktop
-  src/main          window, app:// protocol, security, menu
+  src/main          window, app:// protocol, security, menu, finding or starting the daemon
   src/preload       the small bridge the renderer gets on window.ferro
   src/renderer      React UI
     app/            shell
@@ -37,5 +41,6 @@ apps/desktop
 
 ## Releases
 
-`pnpm package` builds an unsigned DMG. To sign, set `CSC_LINK` and `CSC_KEY_PASSWORD` (or
+`pnpm package` builds an unsigned DMG, with the daemon in `Contents/Helpers/Ferro Agents.app` on
+Node's own release binary (downloaded and checksum-checked at the version in `.node-version`). To sign, set `CSC_LINK` and `CSC_KEY_PASSWORD` (or
 `CSC_NAME`); to notarize, also set `APPLE_API_KEY`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`.

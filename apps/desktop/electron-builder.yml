@@ -9,6 +9,12 @@ files:
   - dist-electron/**
   - dist/renderer/**
   - "!**/*.map"
+  # The daemon ships in its helper app, not in the asar plain Node can't read.
+  - "!dist-electron/daemon.mjs"
+# Lands in Ferro.app/Contents/Helpers; built by scripts/build-helper.ts.
+extraFiles:
+  - from: dist-helper
+    to: Helpers
 # Everything is bundled; there is no native module to rebuild.
 npmRebuild: false
 mac:
@@ -19,6 +25,8 @@ mac:
   target:
     - target: dmg
       arch: universal
+  # The helper's Node is already universal, so both halves carry the same file.
+  x64ArchFiles: "Contents/Helpers/Ferro Agents.app/Contents/MacOS/Ferro Agents"
   # Unsigned unless CSC_LINK or CSC_NAME is set; notarizes when APPLE_* credentials are set.
   notarize: true
 dmg:
