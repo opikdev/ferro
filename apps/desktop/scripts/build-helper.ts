@@ -1,6 +1,7 @@
-// Builds "Ferro Agents.app", the helper the daemon runs in: Node's own release binary for both
-// Mac architectures, merged into one, with the bundled daemon beside it. Node comes from
-// nodejs.org at the version in .node-version, checked against the release's published SHA-256.
+// Builds "Ferro Agents.app", the helper the daemon runs in, once per Mac architecture: Node's own
+// release binary with the bundled daemon beside it. electron-builder puts each in the DMG of its
+// architecture. Node comes from nodejs.org at the version in .node-version, checked against the
+// release's published SHA-256.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +15,9 @@ const ARCHES = ["arm64", "x64"] as const;
 const RELEASE_URL = `https://nodejs.org/dist/v${NODE_VERSION}`;
 const CACHE = join(APP_DIR, ".cache", `node-${NODE_VERSION}`);
 const OUT = join(APP_DIR, "dist-helper");
-const HELPER = join(OUT, "Ferro Agents.app", "Contents");
+/** Named as electron-builder's ${arch} names them, which the extraFiles rule relies on. */
+const helperContents = (arch: (typeof ARCHES)[number]) =>
+  join(OUT, arch, "Ferro Agents.app", "Contents");
 const DAEMON = join(APP_DIR, "dist-electron", "daemon.mjs");
 const MINIMUM_MACOS = "13.0";
 
@@ -71,23 +74,26 @@ const sums = (await download(`${RELEASE_URL}/SHASUMS256.txt`)).toString("utf8");
 const binaries = await Promise.all(ARCHES.map((arch) => nodeFor(arch, sums)));
 
 rmSync(OUT, { recursive: true, force: true });
-mkdirSync(join(HELPER, "MacOS"), { recursive: true });
-mkdirSync(join(HELPER, "Resources"), { recursive: true });
-execFileSync("lipo", ["-create", ...binaries, "-output", join(HELPER, "MacOS", "Ferro Agents")]);
-copyFileSync(DAEMON, join(HELPER, "Resources", "daemon.mjs"));
-writeFileSync(
-  join(HELPER, "Info.plist"),
-  plist({
-    CFBundleExecutable: "Ferro Agents",
-    CFBundleIdentifier: "dev.opik.ferro.agents",
-    CFBundleName: "Ferro Agents",
-    CFBundlePackageType: "APPL",
-    // macOS wants plain numbers here; the prerelease part lives in the full version below.
-    CFBundleShortVersionString: version.split("-")[0] ?? version,
-    CFBundleVersion: version,
-    LSMinimumSystemVersion: MINIMUM_MACOS,
-    // A background helper: no Dock icon, no menu bar.
-    LSUIElement: true,
-  }),
-);
-console.log(`built Ferro Agents.app with Node ${NODE_VERSION}`);
+for (const [index, arch] of ARCHES.entries()) {
+  const contents = helperContents(arch);
+  mkdirSync(join(contents, "MacOS"), { recursive: true });
+  mkdirSync(join(contents, "Resources"), { recursive: true });
+  copyFileSync(binaries[index] ?? "", join(contents, "MacOS", "Ferro Agents"));
+  copyFileSync(DAEMON, join(contents, "Resources", "daemon.mjs"));
+  writeFileSync(
+    join(contents, "Info.plist"),
+    plist({
+      CFBundleExecutable: "Ferro Agents",
+      CFBundleIdentifier: "dev.opik.ferro.agents",
+      CFBundleName: "Ferro Agents",
+      CFBundlePackageType: "APPL",
+      // macOS wants plain numbers here; the prerelease part lives in the full version below.
+      CFBundleShortVersionString: version.split("-")[0] ?? version,
+      CFBundleVersion: version,
+      LSMinimumSystemVersion: MINIMUM_MACOS,
+      // A background helper: no Dock icon, no menu bar.
+      LSUIElement: true,
+    }),
+  );
+}
+console.log(`built Ferro Agents.app for ${ARCHES.join(" and ")} with Node ${NODE_VERSION}`);

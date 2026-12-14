@@ -8,7 +8,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { z } from "zod";
 
-const APP = join(import.meta.dirname, "..", "release", "mac-universal", "Ferro.app");
+// electron-builder's folder for this Mac's architecture; Intel's has no suffix.
+const OUT_DIR = process.arch === "arm64" ? "mac-arm64" : "mac";
+const APP = join(import.meta.dirname, "..", "release", OUT_DIR, "Ferro.app");
 const BINARY = join(APP, "Contents", "MacOS", "Ferro");
 // Right after a build, macOS assesses the new unsigned binaries before the app can start:
 // seconds usually, minutes at worst. Later launches are ready in well under a second.
