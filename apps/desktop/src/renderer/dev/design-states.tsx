@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 import { LaunchScreen } from "@/features/launch/launch-screen.tsx";
+import { OnboardingScreen } from "@/features/onboarding/onboarding-screen.tsx";
+import { ONBOARDING_FRAMES } from "@/features/onboarding/onboarding-states.tsx";
 
 /** One screen state from the design file, rendered on sample data for side-by-side review. */
 export interface DesignState {
@@ -14,9 +16,21 @@ export interface DesignState {
 
 const LAUNCH = "01 Launch & onboarding";
 
+const slug = (frame: string) =>
+  frame
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
+
 /** Each step adds the states it builds, in the design file's order. */
 export const DESIGN_STATES: readonly DesignState[] = [
   { id: "launch-loading", page: LAUNCH, frame: "Launch · loading", render: () => <LaunchScreen /> },
+  ...ONBOARDING_FRAMES.map(({ frame, start }) => ({
+    id: slug(frame),
+    page: LAUNCH,
+    frame,
+    render: () => <OnboardingScreen start={start} onFinish={() => {}} />,
+  })),
 ];
 
 const PARAM = "state";

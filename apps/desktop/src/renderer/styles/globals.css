@@ -7,7 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Type is fixed by design: Inter, 400 and 500 only, eight sizes with 13px as the base.
+ * Type is fixed by design: Inter, 400 and 500 only, nine sizes with 13px as the base.
  * Resetting the scales removes every other size and weight from Tailwind; semibold and bold
  * map to 500 so stock shadcn components keep their emphasis within the rule.
  */
@@ -16,23 +16,30 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
+  /*
+   * Single lines sit in a box 1.2 times the size, as the design file draws them; text that
+   * wraps uses leading-paragraph instead.
+   */
   --text-*: initial;
   --text-2xs: 11px;
-  --text-2xs--line-height: 16px;
+  --text-2xs--line-height: 13px;
   --text-xs: 12px;
-  --text-xs--line-height: 16px;
+  --text-xs--line-height: 15px;
   --text-sm: 13px;
-  --text-sm--line-height: 18px;
+  --text-sm--line-height: 16px;
   --text-base: 14px;
-  --text-base--line-height: 20px;
+  --text-base--line-height: 17px;
+  --text-md: 15px;
+  --text-md--line-height: 18px;
   --text-lg: 16px;
-  --text-lg--line-height: 24px;
+  --text-lg--line-height: 19px;
   --text-xl: 18px;
-  --text-xl--line-height: 26px;
+  --text-xl--line-height: 22px;
   --text-2xl: 20px;
-  --text-2xl--line-height: 28px;
+  --text-2xl--line-height: 24px;
   --text-3xl: 24px;
-  --text-3xl--line-height: 32px;
+  --text-3xl--line-height: 29px;
+  --leading-paragraph: 1.5;
 
   --font-weight-*: initial;
   --font-weight-normal: 400;
@@ -68,7 +75,7 @@
 
   --shadow-popover: 0 12px 32px var(--shadow-color), inset 0 0 0 1px var(--border);
   --shadow-toast: 0 16px 40px var(--shadow-color), inset 0 0 0 1px var(--border);
-  --shadow-dialog: 0 20px 60px var(--shadow-color), inset 0 0 0 1px var(--border);
+  --shadow-dialog: 0 16px 48px var(--scrim);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -130,6 +137,28 @@
   }
 }
 
+/* A bar with no known end slides from just off the left edge to just off the right. */
+@keyframes progress-slide {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: calc(100% / var(--slide-share) * 100);
+  }
+}
+
+@utility progress-slide {
+  /* The share of the track the bar covers, in percent. */
+  --slide-share: 37.5;
+  width: calc(var(--slide-share) * 1%);
+  animation: progress-slide 1.4s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    translate: calc(50% / var(--slide-share) * 100 - 50%);
+  }
+}
+
 /*
  * Durations from the theme. Tailwind has no theme namespace for them, so each is a utility; it sets
  * both transitions and tw-animate's enter and exit animations.
@@ -156,9 +185,9 @@
  * crisp. Base UI's scroll area sets the overflow distances on its viewport.
  */
 @utility fade-scroll {
-  --fade-size: 24px;
-  --fade-top: min(var(--fade-size), var(--scroll-area-overflow-y-start, 0px));
-  --fade-bottom: min(var(--fade-size), var(--scroll-area-overflow-y-end, 0px));
+  /* Set --fade-size on the element for a longer fade, as a list in a fixed box wants. */
+  --fade-top: min(var(--fade-size, 24px), var(--scroll-area-overflow-y-start, 0px));
+  --fade-bottom: min(var(--fade-size, 24px), var(--scroll-area-overflow-y-end, 0px));
   mask-image: linear-gradient(
     to bottom,
     transparent 0,

@@ -76,3 +76,22 @@
 :root[data-full-screen] {
   --lights-width: 0px;
 }
+
+/*
+ * Project tiles: each project gets one hue, a dark tint with letters of the same hue. Copied from
+ * the design file's Project Tile component.
+ */
+:root {
+  --tile-green: #2e3b1f;
+  --tile-green-foreground: #a9d56b;
+  --tile-orange: #4a2b1c;
+  --tile-orange-foreground: #f2a37a;
+  --tile-violet: #33284a;
+  --tile-violet-foreground: #c1a6f5;
+  --tile-blue: #1c3a4a;
+  --tile-blue-foreground: #7cc4ee;
+  --tile-yellow: #4a3a1c;
+  --tile-yellow-foreground: #e6c46b;
+  --tile-pink: #3a1c2e;
+  --tile-pink-foreground: #ee7cb4;
+}

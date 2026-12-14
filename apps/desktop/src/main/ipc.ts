@@ -1,8 +1,20 @@
-import { BrowserWindow, ipcMain, type IpcMainInvokeEvent } from "electron";
+import {
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  type IpcMainInvokeEvent,
+  type OpenDialogOptions,
+} from "electron";
 
+import { FolderPurpose } from "../shared/bridge.ts";
 import { Channel } from "../shared/channels.ts";
 import type { Logger } from "./log.ts";
 import { isTrustedSender } from "./security.ts";
+
+const PICK_BUTTON: Record<FolderPurpose, string> = {
+  add: "Add Project",
+  place: "Choose",
+};
 
 interface IpcOptions {
   appOrigin: string;
@@ -20,6 +32,20 @@ export function registerIpc({ appOrigin, log }: IpcOptions) {
       return handler(event, ...args);
     };
 
+  ipcMain.handle(
+    Channel.filesPickFolder,
+    guard(async (event, purpose) => {
+      const window = BrowserWindow.fromWebContents(event.sender);
+      const options: OpenDialogOptions = {
+        properties: ["openDirectory", "createDirectory"],
+        buttonLabel: PICK_BUTTON[FolderPurpose.parse(purpose)],
+      };
+      const picked = window
+        ? await dialog.showOpenDialog(window, options)
+        : await dialog.showOpenDialog(options);
+      return picked.canceled ? null : (picked.filePaths[0] ?? null);
+    }),
+  );
   ipcMain.handle(
     Channel.windowFullScreen,
     guard((event) => BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false),
