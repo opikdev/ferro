@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { LaunchFailed } from "@/features/launch/launch-failed.tsx";
 import { LaunchScreen } from "@/features/launch/launch-screen.tsx";
 import { OnboardingScreen } from "@/features/onboarding/onboarding-screen.tsx";
 import { ONBOARDING_FRAMES } from "@/features/onboarding/onboarding-states.tsx";
@@ -25,6 +26,14 @@ const slug = (frame: string) =>
 /** Each step adds the states it builds, in the design file's order. */
 export const DESIGN_STATES: readonly DesignState[] = [
   { id: "launch-loading", page: LAUNCH, frame: "Launch · loading", render: () => <LaunchScreen /> },
+  {
+    id: "launch-failed",
+    page: LAUNCH,
+    frame: "Launch · failed",
+    render: () => (
+      <LaunchFailed details="ferrod exited with code 1 before it was ready" onRetry={() => {}} />
+    ),
+  },
   ...ONBOARDING_FRAMES.map(({ frame, start }) => ({
     id: slug(frame),
     page: LAUNCH,
